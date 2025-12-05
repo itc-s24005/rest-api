@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model author {
+  id         String  @id @default(uuid(7)) @db.VarChar(36)
+  name       String  @db.VarChar(128)
+  is_deleted Boolean @default(false)
+
+  @@index([name])
+  books book[]
+}
+
+model publisher {
+  id         String  @id @default(uuid(7)) @db.VarChar(36)
+  name       String  @db.VarChar(128)
+  is_deleted Boolean @default(false)
+
+  @@index([name])
+  books book[]
+}
+
+model user {
+  id         String   @id @default(uuid(7)) @db.VarChar(36)
+  email      String   @db.VarChar(254) @unique
+  name       String   @db.VarChar(512)
+  password   String   @db.VarChar(256)
+  is_admin   Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  is_deleted Boolean  @default(false)
+
+  rental_logs rental_log[]
+}
+
+model book {
+  isbn              BigInt    @id
+  title             String    @db.VarChar(512)
+  author_id         String    @db.VarChar(36)
+  author            author    @relation(fields: [author_id], references: [id])
+  publisher_id      String    @db.VarChar(36)
+  publisher         publisher @relation(fields: [publisher_id], references: [id])
+  publication_year  Int
+  publication_month Int
+  is_deleted        Boolean   @default(false)
+
+  rental_logs rental_log[]
+}
+
+model rental_log {
+  id            String    @id @default(uuid(7)) @db.VarChar(36)
+  book_isbn     BigInt
+  book          book      @relation(fields: [book_isbn], references: [isbn])
+  user_id       String    @db.VarChar(36)
+  user          user      @relation(fields: [user_id], references: [id])
+  checkout_date DateTime
+  due_date      DateTime
+  returned_date DateTime?
+}
